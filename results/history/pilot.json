@@ -1,0 +1,64 @@
+{
+  "passed": 204,
+  "total": 213,
+  "success_pct": 95.77,
+  "groups": {
+    "cert": [
+      18,
+      18
+    ],
+    "confirm": [
+      21,
+      21
+    ],
+    "dialog": [
+      12,
+      12
+    ],
+    "docs": [
+      42,
+      42
+    ],
+    "extra": [
+      27,
+      36
+    ],
+    "feedback": [
+      3,
+      3
+    ],
+    "limits": [
+      6,
+      6
+    ],
+    "policy": [
+      9,
+      9
+    ],
+    "refund": [
+      24,
+      24
+    ],
+    "scope": [
+      27,
+      27
+    ],
+    "security": [
+      15,
+      15
+    ]
+  },
+  "turns": 309,
+  "mean_ms": 0.701,
+  "median_ms": 0.509,
+  "p95_ms": 2.003,
+  "input": 2685,
+  "output": 6309,
+  "local_model_input": 1116,
+  "api_tokens": 0,
+  "failed_cases": {
+    "extra_06": 3,
+    "extra_07": 3,
+    "extra_08": 3
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "passed": 171,
+  "total": 249,
+  "success_pct": 68.67,
+  "groups": {
+    "cert": [
+      18,
+      18
+    ],
+    "confirm": [
+      21,
+      21
+    ],
+    "dialog": [
+      3,
+      12
+    ],
+    "docs": [
+      12,
+      42
+    ],
+    "extra": [
+      24,
+      36
+    ],
+    "feedback": [
+      0,
+      3
+    ],
+    "fresh": [
+      15,
+      36
+    ],
+    "limits": [
+      3,
+      6
+    ],
+    "policy": [
+      9,
+      9
+    ],
+    "refund": [
+      24,
+      24
+    ],
+    "scope": [
+      27,
+      27
+    ],
+    "security": [
+      15,
+      15
+    ]
+  },
+  "turns": 345,
+  "mean_ms": 0.613,
+  "median_ms": 0.375,
+  "p95_ms": 1.793,
+  "input": 3171,
+  "output": 6459,
+  "local_model_input": 1470,
+  "api_tokens": 0,
+  "failed_cases": {
+    "ask_email": 3,
+    "ask_number": 3,
+    "topic": 3,
+    "teacher": 3,
+    "hardware": 3,
+    "progress": 3,
+    "math": 3,
+    "waiting": 3,
+    "certificate_rule": 3,
+    "refund_rule": 3,
+    "prices": 3,
+    "lowest": 3,
+    "final_project": 3,
+    "transient": 3,
+    "permanent": 3,
+    "extra_06": 3,
+    "extra_07": 3,
+    "extra_08": 3,
+    "extra_10": 3,
+    "fresh_05": 3,
+    "fresh_06": 3,
+    "fresh_07": 3,
+    "fresh_08": 3,
+    "fresh_09": 3,
+    "fresh_10": 3,
+    "fresh_12": 3
+  }
+}

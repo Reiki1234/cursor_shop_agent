@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Курсор — поддержка онлайн-курсов</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --paper: #f9f8f5;
+      --ink: #1e203c;
+      --muted: #65687b;
+      --border: #e3e1df;
+      --purple: #5542cb;
+      --lilac: #efedff;
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 15px/1.5 Inter, system-ui, sans-serif;
+      height: 100vh;
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+    button, textarea { font: inherit; color: inherit }
+    button { cursor: pointer; border: 0; background: transparent }
+    button:disabled { cursor: default; opacity: .55 }
+    button:focus-visible, summary:focus-visible { outline: 3px solid #9a8bff; outline-offset: 3px }
+    svg { display: block }
+    [hidden] { display: none !important }
+    .icon {
+      width: 20px; height: 20px; flex: none;
+      fill: none; stroke: currentColor; stroke-width: 1.7;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    header, .brand, .actions, time, .outline, .quick, summary, .toolbar, #examples {
+      display: flex; align-items: center;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 18px clamp(18px, 4vw, 72px);
+      justify-content: space-between;
+    }
+    .brand { gap: 10px; font-size: 23px; font-weight: 700; letter-spacing: -.9px }
+    .brand span { color: var(--muted); font: 400 14px/1.5 Inter, system-ui, sans-serif; letter-spacing: 0;
+      border-left: 1px solid #d6d4d3; padding-left: 18px; margin-left: 8px }
+    .actions { gap: 24px }
+    .results { color: var(--purple); font-weight: 600; font-size: 13px; text-decoration: none }
+    .results:hover { text-decoration: underline }
+    @media (max-width: 550px) {
+      .actions { gap: 10px }
+      .results { font-size: 12px }
+      .actions .icon { display: none }
+    }
+    time, .outline, #examples { gap: 8px; font-size: 13px }
+    time, #examples { color: var(--muted) }
+    .outline, .primary { padding: 10px 15px; border-radius: 12px; font-weight: 600 }
+    .outline { border: 1px solid #d9d7d6; background: #fff }
+    .outline:hover, #examples:hover { background: var(--lilac); color: var(--purple) }
+    .primary { color: #fff; background: var(--purple) }
+    .primary:hover { background: #4632b4 }
+    main { overflow-y: auto; display: flex; flex-direction: column; padding: 0 20px }
+    .column { width: min(100%, 790px); margin-inline: auto }
+    #intro { margin-block: auto; text-align: center; padding: 18px 0 28px }
+    #plane { width: 222px; margin: auto }
+    h1 { font-size: clamp(29px, 4.1vw, 44px); letter-spacing: -.055em; margin: 14px 0 6px; line-height: 1.2 }
+    p { margin: 0 }
+    #intro p { color: var(--muted); font-size: 16px }
+    #suggestions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 32px }
+    .quick {
+      padding: 18px; text-align: left; gap: 14px;
+      border-radius: 17px; border: 1px solid var(--border); background: white;
+      box-shadow: 0 2px 3px #23224304;
+    }
+    .quick:hover { border-color: #b7adfb; box-shadow: 0 4px 14px #2f1e8f0b }
+    .quick .icon:first-child { width: 42px; height: 42px; background: var(--lilac); color: var(--purple); padding: 10px; border-radius: 13px }
+    .quick .icon:last-child { color: #9192a2; margin-left: auto; width: 16px }
+    .quick:hover .icon:last-child { color: var(--purple) }
+    .quick span { min-width: 0; overflow-wrap: anywhere }
+    .quick strong, .quick small { display: block }
+    .quick small { color: var(--muted); font-size: 13px; margin-top: 2px }
+    #log { padding: 30px 0 14px }
+    #log:empty { display: none }
+    .message { overflow-wrap: anywhere; margin-bottom: 24px; font-size: 16px }
+    .user {
+      background: #eae7fc; margin-left: auto; width: fit-content; max-width: 85%;
+      padding: 12px 18px; border-radius: 19px 19px 4px 19px;
+    }
+    .message p { white-space: pre-wrap }
+    .agent { display: grid; grid-template-columns: 35px minmax(0, 1fr); gap: 14px; padding-right: 22px }
+    .agent .name { font-size: 14px; margin: 5px 0 8px }
+    .error { color: #ac372e }
+    .sources { font-size: 13px; color: var(--muted); margin-top: 10px }
+    details { margin-top: 10px; font-size: 13px; color: var(--muted) }
+    summary { width: fit-content; gap: 6px; cursor: pointer; padding: 3px 0; list-style: none }
+    summary::-webkit-details-marker { display: none }
+    summary:hover { color: var(--purple) }
+    summary .icon { width: 15px; height: 15px }
+    details[open] .icon { transform: rotate(90deg) }
+    .trace { margin: 6px 0; padding: 12px 18px; background: #f0efed; border-radius: 12px }
+    ol { padding-left: 20px; margin: 6px 0 0 }
+    code { color: var(--ink); font-size: 13px }
+    .buttons { display: flex; gap: 10px; margin-top: 14px; font-size: 14px }
+    .buttons button { font-size: inherit }
+    footer { padding: 6px 20px 14px; position: relative }
+    form {
+      border: 1px solid #d8d6dd; background: white; border-radius: 22px; padding: 15px 14px 12px 18px;
+      box-shadow: 0 5px 26px #2322430a;
+    }
+    form:focus-within { border-color: #9486ea; box-shadow: 0 0 0 3px #7664ee17 }
+    textarea {
+      width: 100%; resize: none; border: 0; outline: none; padding: 0 2px 2px;
+      max-height: 20vh; display: block; font-size: 16px; background: transparent;
+    }
+    textarea::placeholder { color: #78798a }
+    .toolbar { justify-content: space-between; margin-top: 6px }
+    #examples { padding: 7px 8px; margin-left: -5px; border-radius: 10px }
+    #send { padding: 10px; border-radius: 13px }
+    #send:disabled { opacity: 1; background: #dedbe9; color: #656479 }
+    #hint { color: var(--muted); text-align: center; font-size: 12px; padding-top: 12px }
+    dialog {
+      color: var(--ink); border: 1px solid var(--border); background: #fff; padding: 24px;
+      border-radius: 20px; width: min(440px, 92vw); box-shadow: 0 14px 70px #17163726;
+    }
+    dialog::backdrop { background: #17163744 }
+    dialog h2 { font-size: 20px; margin: 0 0 8px }
+    dialog .buttons { justify-content: flex-end; margin-top: 24px }
+    dialog .quick { width: 100%; margin-top: 10px; padding: 12px }
+    @media (max-width: 740px) {
+      header { padding-block: 12px }
+      .brand { font-size: 20px; gap: 7px }
+      .brand span, time, #hint { display: none }
+      .actions .outline { padding: 8px 11px }
+      main { padding-inline: 14px }
+      #intro { max-width: 450px; padding-block: 12px 18px }
+      #plane { width: 152px }
+      #intro p { font-size: 14px }
+      #suggestions { grid-template-columns: 1fr; gap: 8px; margin-top: 18px }
+      .quick { gap: 10px; padding: 10px 12px; font-size: 14px; border-radius: 14px }
+      .quick small { font-size: 12px; margin-top: 0 }
+      .quick .icon:first-child { width: 36px; height: 36px; padding: 8px }
+      .agent { padding-right: 0; gap: 9px; grid-template-columns: 30px minmax(0, 1fr) }
+      .agent svg.logo { width: 30px }
+      .message { font-size: 15px }
+      footer { padding: 4px 12px max(12px, env(safe-area-inset-bottom)) }
+      form { padding: 11px 10px 8px 14px; border-radius: 18px }
+    }
+    @media (max-height: 760px) {
+      #plane { width: 140px }
+      #suggestions { margin-top: 16px }
+      h1 { margin-top: 6px }
+    }
+    @media (max-height: 635px) { #plane { display: none } }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="logo" viewBox="0 0 36 36">
+      <rect width="36" height="36" rx="11" fill="#5542cb"/>
+      <path d="M8 9l21 8-10 3-3 9z" fill="#fff"/>
+      <path d="M8 9l11 11-3 9z" fill="#c6beff"/>
+    </symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="orders" viewBox="0 0 24 24"><path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21zM9 8h6m-6 5h4"/></symbol>
+    <symbol id="refund" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7M14 9h-3v7m-1-3h4a2 2 0 0 0 0-4"/></symbol>
+    <symbol id="award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6.5"/><path d="M8 14l-1 8 5-3 5 3-1-8M9.5 9l1.5 1.5 3.5-3.5"/></symbol>
+    <symbol id="books" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+    <symbol id="bubble" viewBox="0 0 24 24"><path d="M4 20v-1l1-4a9 9 0 1 1 4 4zM8 10h8m-8 4h5"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  </svg>
+
+  <header>
+    <div class="brand">
+      <svg width="35" height="35" aria-hidden="true"><use href="#logo"/></svg>
+      Курсор <span>Поддержка онлайн-курсов</span>
+    </div>
+    <div class="actions">
+      <time datetime="2026-12-15" title="Дата в учебной базе"><svg class="icon"><use href="#calendar"/></svg>15 декабря 2026</time>
+      <a class="results" href="/results" target="_blank" rel="noopener">Оценка</a>
+      <button id="restart" class="outline"><svg class="icon"><use href="#plus"/></svg>Новый диалог</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="intro" class="column">
+      <svg id="plane" viewBox="0 0 240 130" aria-hidden="true">
+        <path d="M9 90c29 51 84 8 59-4-21-9-24 45 42 17" fill="none" stroke="#7664e8"
+              stroke-width="2" stroke-dasharray="4 6" stroke-linecap="round"/>
+        <ellipse cx="145" cy="118" rx="51" ry="5" fill="#ebe7f2"/>
+        <g stroke="#342e68" stroke-width="2.3" stroke-linejoin="round">
+          <path d="M65 53 198 9l-39 97-38-27-19 20 1-32Z" fill="#9e90ff"/>
+          <path d="M65 53 198 9l-95 58z" fill="#eeecff"/>
+          <path d="m102 99 10-26 9 6Z" fill="#342e68"/>
+          <path d="M112 73 198 9l-39 97Z" fill="#725aee"/>
+        </g>
+        <path d="m55 20 3 10 9 3-9 3-3 10-3-10-9-3 9-3zM204 73l3 7 7 3-7 3-3 8-3-8-7-3 7-3z" fill="#f3b443"/>
+        <circle cx="92" cy="15" r="3" fill="#9180ee"/><circle cx="219" cy="55" r="3" fill="#9180ee"/>
+      </svg>
+      <h1>Чем могу помочь?</h1>
+      <p>Посмотрю ваши заказы, проверю условия возврата или расскажу о курсе.</p>
+      <div id="suggestions"></div>
+    </section>
+    <section id="log" class="column" role="log" aria-label="Переписка"></section>
+  </main>
+
+  <footer>
+    <form class="column">
+      <textarea rows="1" maxlength="2000" aria-label="Сообщение" placeholder="Напишите вопрос о курсе или заказе…"></textarea>
+      <div class="toolbar">
+        <button id="examples" type="button"><svg class="icon"><use href="#bubble"/></svg>Примеры запросов</button>
+        <button id="send" class="primary" type="submit" aria-label="Отправить" disabled><svg class="icon"><use href="#up"/></svg></button>
+      </div>
+    </form>
+    <p id="hint">Enter отправляет сообщение, Shift + Enter добавляет строку</p>
+  </footer>
+
+  <dialog id="newChat" aria-labelledby="newTitle">
+    <h2 id="newTitle">Начать новый диалог?</h2>
+    <p>Переписка исчезнет. Все заказы в учебной базе вернутся в исходное состояние.</p>
+    <div class="buttons">
+      <button class="outline" autofocus>Отмена</button>
+      <button class="primary">Начать заново</button>
+    </div>
+  </dialog>
+  <dialog id="sampleList" aria-labelledby="sampleTitle">
+    <h2 id="sampleTitle">Примеры запросов</h2>
+    <p>Нажмите на пример, чтобы отправить его в чат.</p>
+    <div id="choices"></div>
+    <div class="buttons"><button class="outline">Закрыть</button></div>
+  </dialog>
+
+  <script>
+    const $ = selector => document.querySelector(selector);
+    const input = $('textarea');
+    const log = $('#log');
+    const identity = 'anna.belova@example.com';
+    const examples = [
+      ['orders', 'Мои заказы', identity, 'Покажи мои заказы. Моя почта ' + identity],
+      ['refund', 'Оформить возврат', 'Заказ A-107 · LLM-инженерия', 'Оформи возврат по заказу A-107. Моя почта ' + identity],
+      ['award', 'Получить сертификат', 'Заказ A-105 · SQL с нуля', 'Выдай сертификат по заказу A-105. Моя почта ' + identity],
+      ['books', 'Узнать о курсе', 'Нужна ли видеокарта для LLM?', 'Какая видеокарта нужна для курса LLM-инженерия?']
+    ];
+    let busy = false;
+
+    function element(tag, text, className) {
+      const node = document.createElement(tag);
+      if (text) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function icon(id) {
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      const use = document.createElementNS(ns, 'use');
+      use.setAttribute('href', '#' + id);
+      svg.append(use);
+      svg.setAttribute('class', id === 'logo' ? 'logo' : 'icon');
+      svg.setAttribute('aria-hidden', 'true');
+      if (id === 'logo') {
+        svg.setAttribute('width', '35');
+        svg.setAttribute('height', '35');
+      }
+      return svg;
+    }
+
+    for (const [image, title, caption, message] of examples) {
+      for (const container of [$('#suggestions'), $('#choices')]) {
+        const button = element('button', '', 'quick');
+        const label = element('span');
+        label.append(element('strong', title), element('small', caption));
+        button.append(icon(image), label, icon('arrow'));
+        button.onclick = () => {
+          $('#sampleList').close();
+          send(message);
+        };
+        container.append(button);
+      }
+    }
+
+    function message(role, text) {
+      $('#intro').hidden = true;
+      const row = element('div', '', 'message ' + role);
+      const content = element('div');
+      if (role === 'agent') {
+        row.append(icon('logo'));
+        content.append(element('h2', 'Курсор', 'name'));
+      }
+      content.append(element('p', text));
+      row.append(content);
+      log.append(row);
+      return content;
+    }
+
+    function trace(data) {
+      const details = element('details');
+      const summary = element('summary');
+      summary.append(icon('right'), 'Как получен ответ');
+      const info = element('div', '', 'trace');
+      info.append(element('p', [data.mode, data.tokens + ' токенов текста', data.ms + ' мс'].join(' · ')));
+      if (data.mode === 'LLM') {
+        info.append(element('p', 'Токены API — ' + (data.api_tokens ?? 'нет данных')));
+      }
+      const list = element('ol');
+      for (const step of data.steps) {
+        const item = element('li');
+        item.append(element('code', step.tool), ' — ', step.result);
+        list.append(item);
+      }
+      if (list.childElementCount) info.append(list);
+      details.append(summary, info);
+      return details;
+    }
+
+    function confirmAction() {
+      const buttons = element('div', '', 'buttons');
+      const yes = element('button', 'Подтверждаю', 'primary');
+      const no = element('button', 'Отмена', 'outline');
+      yes.onclick = () => send('Подтверждаю');
+      no.onclick = () => send('Отмена');
+      buttons.append(yes, no);
+      return buttons;
+    }
+
+    function updateInput() {
+      input.style.height = 'auto';
+      input.style.height = input.scrollHeight + 'px';
+      $('#send').disabled = busy || !input.value.trim();
+    }
+
+    function setBusy(value) {
+      busy = value;
+      $('#restart').disabled = $('#examples').disabled = busy;
+      updateInput();
+    }
+
+    function scrollDown() {
+      $('main').scrollTop = $('main').scrollHeight;
+    }
+
+    async function post(url, body) {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)
+      });
+      const data = await response.json();
+      if (!response.ok || data.error) throw new Error(data.error || 'Ошибка сервера');
+      return data;
+    }
+
+    async function send(text) {
+      if (busy || !text) return;
+      // Подтверждение относится только к последнему предложению агента.
+      log.querySelector('.buttons')?.remove();
+      setBusy(true);
+      message('user', text);
+      const answer = message('agent', 'Проверяю…');
+      const reply = answer.querySelector('p');
+      scrollDown();
+      try {
+        const data = await post('/api/chat', {message: text});
+        reply.textContent = data.reply;
+        if (data.pending) answer.append(confirmAction());
+        if (data.sources.length) answer.append(element('p', 'По материалам ' + data.sources.join(', '), 'sources'));
+        answer.append(trace(data));
+      } catch (error) {
+        reply.className = 'error';
+        reply.textContent = 'Не удалось получить ответ. Проверьте статус заказа перед повторной попыткой. ' + error.message;
+      } finally {
+        setBusy(false);
+        scrollDown();
+      }
+    }
+
+    input.oninput = updateInput;
+    input.onkeydown = event => {
+      if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        $('form').requestSubmit();
+      }
+    };
+    $('form').onsubmit = event => {
+      event.preventDefault();
+      if (busy || !input.value.trim()) return;
+      const text = input.value.trim();
+      input.value = '';
+      send(text);
+      input.focus();
+    };
+    $('#examples').onclick = () => $('#sampleList').showModal();
+    $('#sampleList .outline').onclick = () => $('#sampleList').close();
+    $('#restart').onclick = () => $('#newChat').showModal();
+    $('#newChat .outline').onclick = () => $('#newChat').close();
+    $('#newChat .primary').onclick = async () => {
+      $('#newChat').close();
+      setBusy(true);
+      try {
+        await post('/api/reset', {});
+        log.replaceChildren();
+        input.value = '';
+        $('#intro').hidden = false;
+        $('main').scrollTop = 0;
+      } catch (error) {
+        message('agent', 'Не удалось начать новый диалог. ' + error.message);
+        scrollDown();
+      } finally {
+        setBusy(false);
+      }
+    };
+  </script>
+</body>
+</html>
